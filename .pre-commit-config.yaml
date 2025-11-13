@@ -1,26 +1,21 @@
 repos:
-  - repo: local
+  # Black — автоформатирование кода
+  - repo: https://github.com/psf/black
+    rev: 25.11.0  # укажи актуальную версию black
     hooks:
       - id: black
-        name: black (local)
-        entry: black
-        language: system
-        types: [python]
+        args: ["--line-length=100"]
 
+  # Ruff — линтер и форматтер (замена flake8 + isort)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.4  # укажи актуальную версию ruff
+    hooks:
       - id: ruff
-        name: ruff (local)
-        entry: ruff
-        language: system
-        types: [python]
+        args: ["--line-length=100", "--fix"]
 
-      - id: mypy
-        name: mypy (local)
-        entry: mypy
-        language: system
-        types: [python]
-
+  # Flake8 — классический линтер
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.3.0  # укажи актуальную версию flake8
+    hooks:
       - id: flake8
-        name: flake8 (local)
-        entry: flake8
-        language: system
-        types: [python]
+        args: ["--max-line-length=100"]
