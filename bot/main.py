@@ -5,22 +5,21 @@ from aiogram.filters.command import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-from .settings import settings
-from .keyboards import get_subjects_keyboard, subjects
-from .client import APIClient
+from settings import settings
+from keyboards import get_subjects_keyboard, subjects
+from client import APIClient
 
 
-# Включаем логирование, чтобы не пропустить важные сообщения
+
 logging.basicConfig(level=logging.INFO)
-# Объект бота
+
 bot = Bot(token=settings.TG_TOKEN)
-# Клиент
+
 api_client = APIClient(settings.API_BASE_URL)
-# Диспетчер
+
 dp = Dispatcher()
 
 
-# Состояния для FSM
 class RegistrationStates(StatesGroup):
     waiting_for_first_name = State()
     waiting_for_last_name = State()
@@ -31,7 +30,6 @@ class ScoreEntryStates(StatesGroup):
     waiting_for_score = State()
 
 
-# Хэндлер на команду /start
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
     welcome_text = (
@@ -45,7 +43,7 @@ async def cmd_start(message: types.Message):
     await message.answer(welcome_text)
 
 
-# Хэндлер на команду /register
+
 @dp.message(Command("register"))
 async def cmd_register(message: types.Message, state: FSMContext):
     await message.answer("Введите ваше имя:")
@@ -66,7 +64,6 @@ async def process_last_name(message: types.Message, state: FSMContext):
     last_name = message.text
 
     try:
-        # Отправляем данные в API
         result = await api_client.register_student(first_name, last_name)
 
         if "id" in result:
@@ -85,7 +82,6 @@ async def process_last_name(message: types.Message, state: FSMContext):
     await state.clear()
 
 
-# Хэндлер на команду /enter_scores
 @dp.message(Command("enter_scores"))
 async def cmd_enter_scores(message: types.Message, state: FSMContext):
     await message.answer("Выберите предмет для ввода баллов:", reply_markup=get_subjects_keyboard())
@@ -138,7 +134,6 @@ async def process_score(message: types.Message, state: FSMContext):
     await state.clear()
 
 
-# Хэндлер на команду /view_scores
 @dp.message(Command("view_scores"))
 async def cmd_view_scores(message: types.Message):
     # В реальном приложении здесь нужно получить student_id пользователя
@@ -166,7 +161,7 @@ async def cmd_view_scores(message: types.Message):
         await message.answer("Ошибка загрузки баллов")
 
 
-# Запуск процесса поллинга новых апдейтов
+
 async def main():
     await dp.start_polling(bot)
 

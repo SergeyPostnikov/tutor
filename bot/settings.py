@@ -3,7 +3,8 @@ from pydantic import Field
 
 
 class Settings(BaseSettings):
-    TG_TOKEN: str = Field()
+    TG_TOKEN: str
+    API_BASE_URL: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
